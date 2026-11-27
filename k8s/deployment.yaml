@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: coreapp-web
+  namespace: default
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: coreapp-web
+  template:
+    metadata:
+      labels:
+        app: coreapp-web
+    spec:
+      containers:
+        - name: web
+          image: "#{ACR_LOGIN_SERVER}#/coreapp-web:#{IMAGE_TAG}#"
+          ports:
+            - containerPort: 8080
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: coreapp-web-svc
+spec:
+  type: LoadBalancer
+  selector:
+    app: coreapp-web
+  ports:
+    - port: 80
+      targetPort: 8080
