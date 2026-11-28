@@ -1,0 +1,47 @@
+name: CI Pipeline
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Checkout Code
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 2. Setup Runtime & Cache Dependencies
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      # 3. Install Dependencies
+      - name: Install dependencies
+        run: npm ci
+
+      # 4. Code Quality Check (Linting & Formatting)
+      - name: Run linter and code quality checks
+        run: npm run lint
+
+      # 5. Compile / Transpile Code
+      - name: Compile application
+        run: npm run build
+
+      # 6. Unit Tests
+      - name: Run unit tests
+        run: npm test -- --coverage
+
+      # 7. Upload Build Artifact
+      - name: Archive production artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-build-${{ github.sha }}
+          path: dist/
+          retention-days: 7
